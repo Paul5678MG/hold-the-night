@@ -1,0 +1,3 @@
+# Pending real JetBrains work
+Caleb can open this root in WebStorm, coordinate a dedicated branch and ask Junie to add tests/unit/incidents.test.ts only. Prove two board losses before a response count once, a kill at another window does not close that incident, entry records a miss, and two response times produce their arithmetic median. Run npm test and report the actual failing or passing assertions. Request shared domain changes separately.
+Paul can independently review monitor legibility and first-click comprehension in docs/PLAYTEST_RESULTS.md once assigned. Avoid touching simulation during the test handoff.

@@ -1,0 +1,2 @@
+# Designing for a booth
+We started with a fixed camera and four sightlines to keep both actions on one mouse. The competitive clock and deterministic schedule give visitors the same opening conditions. A separate local display lets spectators follow records without crowding the player. Fixed-tick unit tests check rules. Isolated Chrome sessions verify real input and a warmed offline handoff. Human playtests will guide difficulty and readability. See docs/DEVELOPMENT_LOG.md for actual tools and gaps.

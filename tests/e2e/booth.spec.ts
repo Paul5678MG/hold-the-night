@@ -1,0 +1,200 @@
+import { test, expect } from "@playwright/test";
+test("cabin and pointer", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.getByText("Start Sprint").click();
+  await expect(page.locator("#alert")).toContainText("WINDOW A", {
+    timeout: 15000,
+  });
+  await expect(page.locator("footer")).toContainText("Sentinel · 8");
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator("footer")).toContainText("Sentinel · 7");
+  await page.evaluate(() => document.exitPointerLock());
+  await page.getByText("Abandon", { exact: true }).click();
+  await expect(page.locator("#start")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("offline run, initials, second display and restart", async ({
+  page,
+  context,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {
+    timeout: 12000,
+  });
+  const board = await context.newPage();
+  await context.setOffline(true);
+  await board.goto("/leaderboard");
+  await expect(board.getByText("Set the first record")).toBeVisible();
+  await page.reload();
+  await page.bringToFront();
+  await page.getByText("Start Sprint").click();
+  await expect(page.locator("#alert")).toContainText("WINDOW A");
+  for (let i = 0; i < 10 && !(await page.locator("#enter").count()); i++) {
+    await page.evaluate(() => {
+      const before = performance.now.bind(performance);
+      performance.now = () => before() + 10000;
+    });
+    await page.waitForTimeout(350);
+  }
+  await page.locator("#enter").click({ timeout: 5000 });
+  await page.locator("#up0").click();
+  await page.locator("#save").click();
+  await expect(board.locator(".rank")).toContainText("BAA");
+  await page.locator("#start").click();
+  await expect(page.locator("footer")).toContainText("♥ 100");
+  await page.reload();
+  await expect(page.locator(".rank")).toContainText("BAA");
+  await board.reload();
+  await expect(board.locator(".rank")).toContainText("BAA");
+  expect(errors).toEqual([]);
+});
+
+test("center hit, repair, capture recovery and preferences", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#settings").click();
+  await page.locator("#volume").fill("0");
+  await page.locator("#home").click();
+  await page.reload();
+  await page.locator("#settings").click();
+  await expect(page.locator("#volume")).toHaveValue("0");
+  await page.locator("#home").click();
+  await page.locator("#start").click();
+  await expect(page.locator("#alert")).toContainText("WINDOW A");
+  async function advance(ms: number) {
+    await page.evaluate((n) => {
+      const before = performance.now.bind(performance);
+      performance.now = () => before() + n;
+    }, ms);
+  }
+  await advance(6000);
+  await expect(page.locator("footer")).toContainText("A ▮▮▮ !");
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator("header")).toContainText("125 PTS");
+  await page.evaluate(() => document.exitPointerLock());
+  await page.locator("#exit").click();
+  await page.locator("#start").click();
+  await expect(page.locator("#alert")).toContainText("WINDOW A");
+  await advance(9900);
+  await expect(page.locator("footer")).toContainText("A ▮▮·");
+  await page.mouse.down({ button: "right" });
+  await expect(page.locator("#alert")).toContainText("REPAIR");
+  await expect(page.locator("footer")).toContainText("A ▮▮▮");
+  await page.mouse.up({ button: "right" });
+  await page.evaluate(() => document.exitPointerLock());
+  await page.locator("#resume").click();
+  await expect(page.locator("#reticle")).toBeVisible();
+});
+
+test("operator merge validates and deduplicates records, export stays local", async ({
+  page,
+}) => {
+  await page.goto("/?operator");
+  const data = {
+    schema: 1,
+    balance: "sprint-03",
+    eventId: "local",
+    endless: false,
+    id: crypto.randomUUID(),
+    alias: "TST",
+    score: 0,
+    cleared: 0,
+    damage: 100,
+    accuracy: 0,
+    time: Date.now(),
+  };
+  async function upload(records: unknown[], type: string) {
+    const picker = page.waitForEvent("filechooser");
+    await page.locator("#import").click();
+    const dialog = page.waitForEvent("dialog");
+    const load = (await picker).setFiles({
+      name: "DEMO.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(records)),
+    });
+    const message = await dialog;
+    expect(message.type()).toBe(type);
+    await message.accept();
+    await load;
+  }
+  await upload([{ ...data, alias: "<X>" }], "alert");
+  await expect(page.locator(".rank")).toHaveCount(0);
+  await upload([data, data], "confirm");
+  await expect(page.locator(".rank")).toHaveCount(1);
+  const download = page.waitForEvent("download");
+  await page.locator("#export").click();
+  const stream = await (await download).createReadStream();
+  let json = "";
+  for await (const part of stream) json += part.toString();
+  expect(JSON.parse(json)).toEqual([data]);
+  await page.locator("#mode").click();
+  await expect(page.locator(".rank")).toHaveCount(0);
+});
+
+test("broken window leads to a visible climb, landing and interior attack", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await page.goto("/");
+  await page.evaluate(() => {
+    performance.now = () => 1000;
+  });
+  await page.locator("#start").click();
+  await expect(page.locator("#alert")).toContainText("WINDOW A");
+  async function at(ms: number) {
+    await page.evaluate((t) => {
+      performance.now = () => 1000 + t;
+    }, ms);
+  }
+  await at(13000);
+  await expect(page.locator("footer")).toContainText("A ▮··");
+  await at(14250);
+  await expect(page.locator("footer")).toContainText("A OPEN");
+  await expect(page.locator("#warning")).toContainText("CLIMBING · A");
+  await at(15600);
+  await expect(page.locator("#warning")).toContainText("INSIDE · A");
+  await at(19300);
+  await expect(page.locator("footer")).toContainText("♥ 90");
+  expect(errors).toEqual([]);
+});
+
+test("free move changes aim, places wood and fires", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.locator("#roam").click();
+  await expect(page.locator("#alert")).toContainText("PLACE WOOD");
+  await page.keyboard.down("d");
+  await expect(page.locator("#alert")).toBeEmpty();
+  await page.keyboard.up("d");
+  await page.keyboard.down("a");
+  await expect(page.locator("#alert")).toContainText("WINDOW A");
+  await page.keyboard.up("a");
+  await page.mouse.down({ button: "right" });
+  await expect(page.locator("#alert")).toContainText("PLACING WOOD");
+  await expect(page.locator("#alert")).toContainText("3/3");
+  await page.mouse.up({ button: "right" });
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator("footer")).toContainText("Sentinel · 7");
+  await page.evaluate(() => document.exitPointerLock());
+  await page.locator("#exit").click();
+  await expect(page.locator("aside")).toContainText("Free Move");
+  await expect(page.locator("footer a")).toHaveAttribute(
+    "href",
+    "/leaderboard?roam",
+  );
+  expect(errors).toEqual([]);
+});

@@ -1,0 +1,2 @@
+# Human playtests pending
+No volunteer results yet. Recruit ten consenting players without collecting personal data. Record date, build, device, sample size, unaided time to understand, score, run and turnover duration, difficulty, repair comprehension, exploits, replay interest and enjoyment. Goals are comprehension under 10 s, 70% replay interest and 8/10 enjoyment. Report limitations separately from automated QA.
