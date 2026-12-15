@@ -104,7 +104,7 @@ export function backup() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-export function restore() {
+export function restore(onMerge: () => void) {
   const f = document.createElement("input");
   f.type = "file";
   f.accept = ".json";
@@ -122,7 +122,7 @@ export function restore() {
         )
       ) {
         rows.forEach(save);
-        location.reload();
+        onMerge();
       }
     } catch {
       alert("Invalid backup or over 5 MB");

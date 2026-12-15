@@ -135,6 +135,21 @@ test("operator merge validates and deduplicates records, export stays local", as
   let json = "";
   for await (const part of stream) json += part.toString();
   expect(JSON.parse(json)).toEqual([data]);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Full", "QuotaExceededError");
+    };
+  });
+  const fallback = { ...data, id: crypto.randomUUID(), alias: "TMP" };
+  await upload([fallback], "confirm");
+  await expect(page.locator("aside")).toContainText("session only");
+  await expect(page.locator(".rank")).toHaveCount(2);
+  const backup = page.waitForEvent("download");
+  await page.locator("#export").click();
+  let merged = "";
+  for await (const part of await (await backup).createReadStream())
+    merged += part.toString();
+  expect(JSON.parse(merged)).toEqual(expect.arrayContaining([data, fallback]));
   await page.locator("#mode").click();
   await expect(page.locator(".rank")).toHaveCount(0);
 });

@@ -347,7 +347,11 @@ ui.onclick = (e) => {
   if (id === "settings") settings();
   if (id === "export") backup();
   if (id === "times") exportTurns();
-  if (id === "import") restore();
+  if (id === "import")
+    restore(() => {
+      channel?.postMessage("refresh");
+      if (ui.classList.contains("home")) home();
+    });
   if (id === "enter") initials();
   if (id && /^(up|dn)[012]$/.test(id)) {
     const i = Number(id[2]),
