@@ -16,3 +16,14 @@ Codex implemented the prototype, duration partitions, booth timing, Pages suppor
 | J10 | Accessibility | Check contrast, text scaling and whether silent play communicates each alert. |
 
 Use isolated test data only. Keep review and operator attribution in [the workflow story](../AI_SHOWCASE.md).
+
+## Review outcome · 2026-12-14
+
+Junie implemented J07 via Air in WebStorm. Codex reviewed the changes and committed c0ae3bb. Junie then reviewed the remaining J01–J08 topics without editing them. [Findings](evidence/air-review-findings.jpg) are in Spanish. The English summary follows.
+
+- J01 and J02 flagged adjacent-tick repair and corner pursuit. Codex added checks for a board lost one tick before repair, and runner/brute attack interruption at a corner. Verify exact lane handoff separately.
+- J03 and J04 identified missing saturated queue checks for different presets and an inclusive combo boundary. Codex tested FIFO handoff at capacity across all four presets and 300 versus 301 ticks. Additional multi-kill and queue peak comparisons remain useful.
+- J05 highlighted rounding. Codex added one-third Aim, two-thirds Awareness and multi-hit coverage.
+- J06 identified the gap between blur and lock release. Codex added immediate input cleanup and a controlled delayed-release test.
+- J08 identified a tradeoff at the pool cap. Active models take priority and a fall animation can be cut short. The optional lobby heap profile covers turnover only. Measure peak rendering separately before increasing the pool.
+- J09 has quota-denial coverage from Codex. Dual-monitor hardware review and J10 remain open.

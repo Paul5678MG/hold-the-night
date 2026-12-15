@@ -1,7 +1,27 @@
-# Draft · Category 3
-HOLD THE NIGHT turns a booth queue into a local survival contest. Visitors have 170 seconds to cover four windows using only a mouse. Every repair costs time. Shots at gold boxes change the next encounter. Players see accuracy, response times and missed incidents before entering three initials. Spectators follow the local top ten on a second screen, even after connectivity drops on a prepared machine.
+# Submission draft · Event Mini Game
 
-Before submission add the actual JetBrains contribution, verified demo, source, license, methodology and video links.
+**HOLD THE NIGHT — Four windows. One record. Hold until dawn.**
 
-## 2 min 45 s shot plan
-0–15 s show the booth problem and idle display. 15–45 s start, turn and respond to a breaking board. 45–75 s repair, take a reward and survive a rush. 75–105 s show actual results and initials. 105–130 s show offline monitor refresh and restart. 130–155 s show genuine JetBrains development with test evidence. 155–165 s close on a verified URL. Label edited time jumps and use only authorized footage.
+One mouse, four sides of a cabin, five waves of zombies. A visitor can spend a second restoring a plank or turn to protect a different window. The next player sees the score to beat immediately on the second screen. A warmed local build keeps both screens working through a network outage.
+
+Built with TypeScript, Babylon.js, Web Audio and Vite. Link the final [workflow story](../AI_SHOWCASE.md) with reviewed tool contributions and [methodology](../METHODOLOGY.md). Include the source snapshot history and explicit AI attribution.
+
+## Proposed public video · 2 min 45 s
+
+| Time | Footage |
+|---|---|
+| 0:00–0:15 | Physical booth and live score display, goal in one sentence |
+| 0:15–0:50 | Start, rotate, fire, replace a plank and show a window breach |
+| 0:50–1:15 | Wave transition, combo, crate and final result. Label any cuts |
+| 1:15–1:40 | Save real initials with consent, show monitor update and clean next turn |
+| 1:40–2:05 | Show prior cache warmup, disconnect network, reload both tabs, play again |
+| 2:05–2:35 | Real WebStorm session, reviewed agent diff, actual regression result |
+| 2:35–2:45 | Original credits and verified public demo and source links |
+
+Review consent, desktop privacy, music, translations, demo access and video length. Use recorded evidence only. No professional claim without a verified run and authorization.
+
+## Release checklist
+
+Proposed GitHub description — A 3D mouse-controlled cabin survival game for event booths with live local standings and offline replay.
+
+Suggested topics — typescript, babylonjs, arcade, webgl, pwa, game, vite. Set Website only after verification. Obtain authorization before changes to GitHub, Pages, video hosting or Devpost. Verify the public repository license, clean install, hosted asset requests, scoreboard refresh and unrestricted video from a signed-out browser. Keep the demo available throughout judging.
