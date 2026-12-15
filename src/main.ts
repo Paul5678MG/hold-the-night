@@ -195,7 +195,7 @@ function home(message = "") {
   view.camera.rotation.set(0, -0.29, 0);
   models.sync(new Game());
   ui.className = "home";
-  ui.innerHTML = `<header><strong>◈ &nbsp; HTN &nbsp; / &nbsp; ARCADE</strong><span>● &nbsp; LOCAL &nbsp; / &nbsp; 01</span></header>
+  ui.innerHTML = `<header><strong>◈ &nbsp; HTN &nbsp; / &nbsp; ARCADE</strong><span>● &nbsp; Alpha — Work in Progress</span></header>
 <section><small>◆ &nbsp; NIGHT WATCH &nbsp; / &nbsp; ${mode()}</small>
 <h1>HOLD THE<br><em>NIGHT</em></h1>
 <p>${endless ? "How long can you survive?" : (roam ? 170 : seconds) + " seconds. Four windows. One record."}</p>

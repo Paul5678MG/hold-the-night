@@ -7,7 +7,7 @@ A mouse-only 3D arcade survival game for the Cloud9 event booth. Turn through 36
 
 [Entrance](docs/evidence/booth-lobby.png) · [Results](docs/evidence/booth-result.png) · [Window breach](docs/evidence/m14.26.png) · [Free Move](docs/evidence/free-move.png)
 
-**Release status** · Local M5 candidate for Category 3. Public demo and YouTube walkthrough pending. The team needs human playtests and a two-monitor rehearsal before submission. [Audit](docs/AUDIT_RESOLUTION.md) · [Submission checklist](docs/HACKATHON_COMPLIANCE.md)
+**Alpha — Work in Progress** · Active development for Category 3. YouTube walkthrough pending. The team needs human playtests and a two-monitor rehearsal before submission. [Audit](docs/AUDIT_RESOLUTION.md) · [Submission checklist](docs/HACKATHON_COMPLIANCE.md)
 
 ## Run locally
 

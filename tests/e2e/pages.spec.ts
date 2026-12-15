@@ -16,6 +16,9 @@ test("Pages subdirectory, static board and disconnected replay", async ({
   ])
     expect((await request.get(baseURL + path)).ok()).toBe(true);
   await page.goto("./");
+  await expect(page.locator("header")).toContainText(
+    "Alpha — Work in Progress",
+  );
   await expect(page.locator("#start")).toBeVisible();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {
     timeout: 15000,

@@ -69,7 +69,7 @@ export function monitor() {
   ui.className = "panel monitor";
   function refresh() {
     ui.innerHTML =
-      "<article><small>◈ HOLD THE NIGHT &nbsp; / &nbsp; </small>" +
+      "<article><small>◈ HOLD THE NIGHT · Alpha — Work in Progress<br> </small>" +
       standings(
         location.search.includes("endless"),
         true,
