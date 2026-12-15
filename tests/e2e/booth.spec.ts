@@ -244,3 +244,41 @@ test("result timeout does not generate an entry", async ({ page }) => {
   await expect(page.locator("#start")).toBeVisible();
   await expect(page.locator(".rank")).toHaveCount(0);
 });
+
+test("operator can decline a challenge and export a normal turn after reload", async ({
+  page,
+}) => {
+  await page.goto("/?operator");
+  await page.locator("#start").click();
+  await expect(page.locator("#reticle")).toBeVisible();
+  for (let i = 0; i < 6 && !(await page.locator("#enter").count()); i++) {
+    await page.evaluate(() => {
+      const before = performance.now.bind(performance);
+      performance.now = () => before() + 10000;
+    });
+    await page.waitForTimeout(350);
+  }
+  await page.locator("#enter").click();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.locator("#challenge").click();
+  await expect(page.locator("#save")).toBeVisible();
+  await page.locator("#save").click();
+  await page.locator("#home").click();
+  await page.reload();
+  await expect(page.locator(".rank")).toHaveCount(1);
+  await expect(page.locator(".target")).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page.locator("#times").click();
+  let json = "";
+  for await (const part of await (await download).createReadStream())
+    json += part.toString();
+  const turns = JSON.parse(json);
+  expect(turns).toHaveLength(1);
+  expect(turns[0]).toMatchObject({
+    saved: true,
+    mode: "sprint-03-135",
+    outcome: "lost",
+  });
+  expect(turns[0]).not.toHaveProperty("alias");
+  expect(turns[0].totalMs).toBeGreaterThanOrEqual(turns[0].playMs);
+});
