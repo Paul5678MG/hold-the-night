@@ -408,10 +408,13 @@ ui.onclick = (e) => {
   if (id === "exit") game.status = "abandoned";
   if (id === "home" || id === "exit") home();
 };
-document.onpointerlockchange = () => {
+function clearInput() {
   keys.clear();
   right = left = false;
   game.cancelRepair();
+}
+document.onpointerlockchange = () => {
+  clearInput();
   if (locked()) {
     if (!playing) {
       finishVisit();
@@ -438,6 +441,7 @@ document.onpointerlockchange = () => {
   }
 };
 window.addEventListener("blur", () => {
+  clearInput();
   if (locked()) document.exitPointerLock();
 });
 canvas.addEventListener("webglcontextlost", () => {

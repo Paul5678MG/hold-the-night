@@ -312,15 +312,24 @@ test("blur during wood placement discards partial progress on resume", async ({
   await page.mouse.down({ button: "right" });
   await at(500);
   await expect(page.locator("#alert")).toContainText("50%");
-  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  // Hold lock release for one frame so the blur handler must cancel on its own.
+  await page.evaluate(() => {
+    const exit = document.exitPointerLock.bind(document);
+    document.exitPointerLock = () => {};
+    window.dispatchEvent(new Event("blur"));
+    document.exitPointerLock = exit;
+  });
+  await at(1000);
+  await expect(page.locator("#alert")).toContainText("PLACE WOOD");
+  await page.evaluate(() => document.exitPointerLock());
   await expect(page.locator("#resume")).toBeVisible();
   await page.mouse.up({ button: "right" });
   await page.locator("#resume").click();
   await expect(page.locator("#reticle")).toBeVisible();
   await page.mouse.down({ button: "right" });
-  await at(1000);
-  await expect(page.locator("#alert")).toContainText("50%");
   await at(1500);
+  await expect(page.locator("#alert")).toContainText("50%");
+  await at(2000);
   await expect(page.locator("footer")).toContainText("A ▮▮▮");
   await page.mouse.up({ button: "right" });
 });

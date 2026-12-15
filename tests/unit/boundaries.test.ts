@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  cabinSize,
   cap,
   enemies,
   hz,
@@ -73,3 +74,37 @@ test.each([1, 2])(
     expect(g.hp).toBe(100);
   },
 );
+
+test("a repair one tick after the last break cannot recall the climber", () => {
+  const g = new Game();
+  g.pending = [];
+  g.boards[0] = 1;
+  g.spawn(0);
+  const e = g.active[0];
+  e.z = cabinSize.contact;
+  e.wait = enemies[0].board - (hz - 1);
+  for (let i = 0; i < hz - 1; i++) g.step(0);
+  expect([e.climb, g.boards[0], g.incidents]).toEqual([1, 0, 1]);
+  g.step(0);
+  expect([e.climb, g.boards[0], g.repairs, g.awareness, g.reaction]).toEqual([
+    2,
+    1,
+    1,
+    "0%",
+    "N/A",
+  ]);
+});
+test("round fractions only at display precision", () => {
+  const g = new Game();
+  g.pending = [];
+  g.spawn(0);
+  for (const targets of [[{ id: 1, head: false }], [], []]) {
+    g.shoot(targets);
+    for (let i = 0; i < hz; i++) g.step();
+  }
+  expect(g.accuracy).toBeCloseTo(100 / 3);
+  expect(g.accuracy.toFixed(1)).toBe("33.3");
+  g.incidents = 3;
+  g.responses = [1, 2];
+  expect(g.awareness).toBe("67%");
+});
