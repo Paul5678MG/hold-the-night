@@ -55,7 +55,8 @@ void main(){
   wood.y+=.012*sin(wood.x*3.+wood.y*12.)+.005*sin(wood.x*9.);
   c*=.9+.12*hash(floor(wood*vec2(1.4,75.)))+.046*sin(wood.y*105.);
   float ring=length(vec2(fract(wood.x*.51+floor(wood.y*2.86)*.37)-.5,(fract(wood.y*2.86)-.55)*.17));
-  c*=1.-.32*(1.-smoothstep(.009,.041,ring))-.14*exp(-ring*13.)*sin(ring*260.);
+  float knot=step(.68,hash(floor(wood*vec2(.51,2.86))));
+  c*=1.-knot*(.24*(1.-smoothstep(.009,.041,ring))+.10*exp(-ring*13.)*sin(ring*260.));
   if(p.z>6.85&&p.y>.02){
     float edge=abs(fract(p.y/.35)-.5);
     c*=1.-.38*smoothstep(.38,.5,edge);

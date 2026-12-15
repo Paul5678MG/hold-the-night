@@ -65,6 +65,23 @@ export function sidearm({
       ).rotation.x = -0.24;
   }
   shape(0, 0.05, 0.165, 0.01, 0.018, 0.017, glow);
+  // Reflective hazard stripes and enamel panels share the existing rigid batches.
+  for (const s of [-1, 1]) {
+    shape(0.03 * s, 0.013, -0.056, 0.012, 0.042, 0.006, shell);
+    shape(0.031 * s, 0.04, 0.093, 0.01, 0.007, 0.096, dark);
+    for (let i = 0; i < 3; i++)
+      shape(
+        0.043 * s,
+        0.016,
+        0.144 + 0.012 * i,
+        0.003,
+        0.04,
+        0.005,
+        dark,
+      ).rotation.x = -0.32;
+  }
+  shape(0, -0.014, -0.055, 0.061, 0.004, 0.005, "#8997a1");
+  shape(0, 0.029, -0.055, 0.032, 0.004, 0.004, gold);
   const pieces = rig
     .getChildMeshes()
     .filter((m): m is Mesh => m instanceof Mesh);
@@ -81,6 +98,16 @@ export function sidearm({
   rig.rotation.y = -0.19;
   const upgrade = shape(0, 0, 0.24, 0.095, 0.09, 0.17, shell);
   const pulse = shape(0, 0.015, 0.222, 0.064, 0.064, 0.056, "!#ffcb64");
+  // Two distinct arcade silhouettes and a short, pooled four-point pulse.
+  const fins = [-1, 1].map((s) =>
+    shape(s * 0.052, 0.026, 0.221, 0.014, 0.064, 0.155, glow),
+  );
+  const crest = shape(0, 0.052, 0.216, 0.038, 0.023, 0.159, dark);
+  const rays = [0, 1, 2, 3].map(() =>
+    shape(0, 0, 0.24, 0.014, 0.15, 0.014, glow),
+  );
+  const colors = ["!#ffbc52", "!#73ffff", "!#ff773a"].map(material);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let fired = -99;
   function hide() {
     rig.setEnabled(false);
@@ -95,7 +122,7 @@ export function sidearm({
     sync(g: Game) {
       rig.setEnabled(true);
       const dt = g.tick - fired;
-      const kick = Math.max(0, 1 - dt / 10) ** 2;
+      const kick = Math.max(0, 1 - dt / 10) ** 2 * (reduced.matches ? 0.25 : 1);
       const lower =
         g.fix >= 0 ? 1 : Math.sin((Math.PI * g.reload) / gear[g.weapon].reload);
       const stride = g.distance * 2.55;
@@ -106,7 +133,30 @@ export function sidearm({
       );
       rig.rotation.x = -0.13 * kick + 0.48 * lower;
       rig.rotation.z = 0.03 * Math.sin(stride) - 0.5 * lower;
-      pulse.setEnabled(dt >= 0 && dt < 3);
+      const flash = dt >= 0 && dt < 4;
+      pulse.setEnabled(flash);
+      pulse.scaling.setAll(Math.max(0.01, 1.3 - dt * 0.31));
+      for (const [i, ray] of rays.entries()) {
+        ray.setEnabled(flash && !reduced.matches);
+        if (!flash || reduced.matches) continue;
+        const angle = i * Math.PI * 0.5 + fired * 0.47;
+        const radius = 0.066 + dt * 0.022;
+        ray.position.set(
+          -Math.sin(angle) * radius,
+          0.014 + Math.cos(angle) * radius,
+          g.weapon === 0 ? 0.245 : 0.36,
+        );
+        ray.rotation.z = angle;
+        ray.scaling.y = (1 - dt * 0.23) * (i % 2 ? 0.67 : 1);
+        ray.material = colors[g.weapon];
+      }
+      crest.setEnabled(g.weapon === 1);
+      for (const fin of fins) {
+        fin.setEnabled(g.weapon !== 0);
+        fin.scaling.x = g.weapon === 2 ? 2.5 : 1;
+        fin.scaling.y = g.weapon === 2 ? 0.6 : 1;
+        fin.material = colors[g.weapon];
+      }
       pulse.position.z = g.weapon === 0 ? 0.222 : 0.345;
       pulse.rotation.z = g.tick * 0.38;
       upgrade.setEnabled(g.weapon !== 0);
