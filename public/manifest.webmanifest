@@ -1,1 +1,1 @@
-{"name":"Hold the Night","short_name":"HTN","start_url":"/","display":"standalone","theme_color":"#09131d","background_color":"#09131d","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"Hold the Night","short_name":"HTN","start_url":"./","scope":"./","display":"standalone","theme_color":"#09131d","background_color":"#09131d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}

@@ -11,7 +11,9 @@
     "test": "vitest run tests/unit",
     "lint": "eslint src tests && prettier --check src tests",
     "format": "prettier --write",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:pages": "tsc --noEmit && vite build --mode pages",
+    "test:pages": "playwright test --config playwright.pages.config.ts"
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0"
