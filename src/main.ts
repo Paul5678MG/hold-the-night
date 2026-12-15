@@ -1,3 +1,4 @@
+import { danger } from "./render/danger";
 import { sidearm } from "./render/sidearm";
 import { cabin } from "./render/cabin";
 import { actors } from "./render/actors";
@@ -217,21 +218,23 @@ function hud() {
   lastHud = "";
   ui.className = "hud";
   ui.innerHTML =
-    '<header></header><div id="warning"></div><div id="reticle">+</div><div id="alert"></div><footer></footer>';
+    '<header></header><div id="warning"></div><div id="bearing" hidden></div><div id="reticle">+</div><div id="alert"></div><footer></footer>';
 }
 function update() {
   const g = game,
     w = view.aim();
   const mark = g.tick < until ? feedback : "+";
-  const crossing = g.active.find((e) => e.climb > 0);
-  const inside = g.active.find((e) => e.inside);
-  const threat = crossing
-    ? "CLIMBING · " + letters[crossing.wall]
-    : inside
-      ? "INSIDE · " + letters[inside.wall]
-      : "";
+  const nearest = danger(g, view.camera.rotation.y);
+  const ring = ui.querySelector<HTMLElement>("#bearing")!;
+  ring.hidden = !nearest;
+  if (nearest) {
+    ring.style.transform = "rotate(" + nearest.angle + "rad)";
+    ring.classList.toggle("critical", nearest.priority === 3);
+  }
+  const threat = nearest ? nearest.label + " · " + letters[nearest.wall] : "";
   const signature = [
     threat,
+    g.wave,
     Math.floor(g.tick / 60),
     g.score,
     g.combo,
@@ -249,6 +252,9 @@ function update() {
   ].join("/");
   if (signature === lastHud) return;
   lastHud = signature;
+  ui.classList.toggle("wounded", g.hp <= 30);
+  ui.style.setProperty("--hp", g.hp + "%");
+  ui.style.setProperty("--ammo", (100 * g.ammo) / gear[g.weapon].ammo + "%");
   const reticle = ui.querySelector<HTMLElement>("#reticle")!;
   const warning = mark.startsWith("!") || mark === "− HP";
   ui.querySelector("#warning")!.textContent = [threat, warning ? mark : ""]
@@ -287,6 +293,7 @@ function update() {
           '<span class="' +
           (i === w ? "focus " : "") +
           (n < 3 ? "danger" : "") +
+          (nearest?.wall === i ? " threatened" : "") +
           '">' +
           letters[i] +
           " " +
