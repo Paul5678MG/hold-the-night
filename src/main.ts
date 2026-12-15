@@ -257,7 +257,11 @@ function update() {
   ui.style.setProperty("--ammo", (100 * g.ammo) / gear[g.weapon].ammo + "%");
   const reticle = ui.querySelector<HTMLElement>("#reticle")!;
   const warning = mark.startsWith("!") || mark === "− HP";
-  ui.querySelector("#warning")!.textContent = [threat, warning ? mark : ""]
+  const duplicate = nearest && mark === "! " + letters[nearest.wall];
+  ui.querySelector("#warning")!.textContent = [
+    threat,
+    warning && !duplicate ? mark : "",
+  ]
     .filter(Boolean)
     .join("   /   ");
   reticle.textContent = warning ? "+" : mark;

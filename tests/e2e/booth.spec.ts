@@ -175,9 +175,10 @@ test("broken window leads to a visible climb, landing and interior attack", asyn
   }
   await at(13000);
   await expect(page.locator("footer")).toContainText("A ▮··");
+  await expect(page.locator("#warning")).toHaveText("AT WINDOW · A");
   await at(14250);
   await expect(page.locator("footer")).toContainText("A OPEN");
-  await expect(page.locator("#warning")).toContainText("CLIMBING · A");
+  await expect(page.locator("#warning")).toHaveText("CLIMBING · A / ! B");
   await at(15600);
   await expect(page.locator("#warning")).toContainText("INSIDE · A");
   await at(19300);
