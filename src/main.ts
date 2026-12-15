@@ -39,11 +39,15 @@ canvas.onmousedown = (e) => {
   if (e.button === 2) right = true;
   if (e.button === 0 && !right) {
     left = true;
+    view.camera.getViewMatrix(true);
     game.shoot(models.pick(game.weapon === 2));
   }
 };
 document.onmouseup = (e) => {
-  if (e.button === 2) right = false;
+  if (e.button === 2) {
+    right = false;
+    game.cancelRepair();
+  }
   if (e.button === 0) left = false;
 };
 
@@ -78,10 +82,22 @@ function initials() {
       .join("") +
     "</div>" +
     button("save", "Save score") +
+    (admin ? button("challenge", "Developer run") : "") +
     button("home", "Cancel") +
     "</article>";
 }
-import { duration } from "./config/rules";
+import { sprintOptions, sprintSeconds } from "./config/rules";
+import { Visit, exportTurns, nominate } from "./persistence/booth";
+const visit = new Visit();
+let personal = 0;
+const seconds = sprintSeconds(
+  new URLSearchParams(location.search).get("seconds"),
+);
+function finishVisit() {
+  if (visit.finish(game, performance.now()) === false)
+    console.warn("Timing storage unavailable");
+}
+window.addEventListener("pagehide", finishVisit);
 import { sound, unlock } from "./audio/effects";
 function option(key: string, fallback: number) {
   try {
@@ -110,7 +126,16 @@ function settings() {
     button("home", "Done") +
     "</article>";
 }
+ui.onchange = (e) => {
+  const el = e.target as HTMLSelectElement;
+  if (el.id === "seconds") {
+    const url = new URL(location.href);
+    url.searchParams.set("seconds", el.value);
+    location.assign(url);
+  }
+};
 ui.oninput = (e) => {
+  if ((e.target as HTMLElement).id === "seconds") return;
   activity = performance.now();
   const input = e.target as HTMLInputElement;
   if (input.id === "look") sensitivity = +input.value;
@@ -158,6 +183,9 @@ const button = (id: string, label: string) =>
   '<button id="' + id + '">' + label + "</button>";
 const mode = () => (roam ? "Free Move" : endless ? "Endless" : "Event Sprint");
 function home(message = "") {
+  finishVisit();
+  personal = 0;
+  runId = "";
   activity = 0;
   playing = false;
   interrupted = 0;
@@ -170,12 +198,12 @@ function home(message = "") {
   ui.innerHTML = `<header><strong>◈ &nbsp; HTN &nbsp; / &nbsp; ARCADE</strong><span>● &nbsp; LOCAL &nbsp; / &nbsp; 01</span></header>
 <section><small>◆ &nbsp; NIGHT WATCH &nbsp; / &nbsp; ${mode()}</small>
 <h1>HOLD THE<br><em>NIGHT</em></h1>
-<p>${endless ? "How long can you survive?" : "170 seconds. Four windows. One record."}</p>
+<p>${endless ? "How long can you survive?" : (roam ? 170 : seconds) + " seconds. Four windows. One record."}</p>
 ${button("start", roam ? "Start Free Move" : endless ? "Start Endless" : "Start Sprint")} ${button("mode", roam ? "Event Sprint" : endless ? "Event Sprint" : "Endless")}
 ${roam ? '<p class="move">W A S D &nbsp; · &nbsp; Move around the cabin</p>' : '<div class="move">' + button("roam", "Free Move · WASD ▶") + "</div>"}
 <p class="note">${message}</p>
 <div class="keys"><b>◧</b> Left click · Fire &nbsp;&nbsp; <b>◨</b> Hold right · Place wood</div></section>
-<aside>${standings(endless, false, roam)}</aside><footer><a href="/leaderboard${roam ? "?roam" : endless ? "?endless" : ""}" target="_blank" rel="noopener">↗ Live board</a><div>${button("settings", "Settings")} ${admin ? button("export", "Export") + button("import", "Import") : ""}</div></footer>`;
+<aside>${standings(endless, false, roam, seconds)}</aside><footer><a href="${import.meta.env.BASE_URL}leaderboard${import.meta.env.BASE_URL === "/" ? "" : "/"}${roam ? "?roam" : endless ? "?endless" : "?seconds=" + seconds}" target="_blank" rel="noopener">↗ Live board</a><div>${button("settings", "Settings")} ${admin ? button("export", "Scores") + button("import", "Import") + button("times", "Times") + '<select aria-label="Sprint duration" id="seconds">' + sprintOptions.map((s) => "<option " + (s === seconds ? "selected" : "") + ' value="' + s + '">' + s + " s</option>").join("") + "</select>" : ""}</div></footer>`;
 }
 async function capture() {
   try {
@@ -209,7 +237,7 @@ function update() {
     g.combo,
     g.hp,
     g.ammo,
-    g.reload > 0,
+    Math.ceil(g.reload / 6),
     g.fix,
     g.progress,
     g.crate,
@@ -229,21 +257,25 @@ function update() {
   reticle.textContent = warning ? "+" : mark;
   reticle.style.color = mark === "+" ? "white" : "#ffad45";
   const label =
-    g.tick < 300
+    g.tick < 5 * hz
       ? "GET READY"
-      : !endless && g.tick % 2040 < 300
-        ? "INTERMISSION"
+      : !endless && g.tick % (g.limit / 5) < 5 * hz
+        ? "NEXT WAVE " +
+          g.wave +
+          " · " +
+          Math.ceil((5 * hz - (g.tick % (g.limit / 5))) / hz) +
+          "s"
         : "WAVE " + g.wave;
   ui.querySelector("header")!.innerHTML =
     "<strong>" +
     (roam ? "WASD · " : "") +
     label +
     "</strong><time>" +
-    clock(endless ? g.tick : duration - g.tick + 59) +
+    clock(endless ? g.tick : g.limit - g.tick + hz - 1) +
     "</time><strong>" +
     g.score +
-    " PTS &nbsp; ×" +
-    g.combo +
+    " PTS" +
+    (g.combo > 1 ? " &nbsp; ×" + g.combo : "") +
     "</strong>";
   ui.querySelector("footer")!.innerHTML =
     "<strong>♥ " +
@@ -269,7 +301,7 @@ function update() {
     g.ammo +
     "</strong>";
   ui.querySelector("#alert")!.textContent = g.reload
-    ? "RELOADING"
+    ? "RELOADING · " + (g.reload / hz).toFixed(1) + "s"
     : g.fix >= 0
       ? "REPAIR · PLACING WOOD " + Math.floor((g.progress * 100) / hz) + "%"
       : g.crate >= 0
@@ -285,9 +317,10 @@ function update() {
 }
 function results() {
   const g = game;
-  runId = crypto.randomUUID();
+  runId = visit.id;
+  personal = Math.max(personal, g.score);
   alias = "AAA";
-  const rows = ranked(read(), endless, roam);
+  const rows = ranked(read(), endless, roam, seconds);
   activity = performance.now();
   ui.className = "panel";
   ui.innerHTML = `<article><small>${mode()} / ${g.status === "won" ? "SURVIVED" : "OVERRUN"}</small><h2>${g.score} PTS</h2>
@@ -295,7 +328,7 @@ function results() {
     Wave: g.wave,
     Kills: g.kills,
     Headshots: g.heads,
-    Aim: g.accuracy.toFixed(1) + "%",
+    Aim: g.shots ? g.accuracy.toFixed(1) + "%" : "N/A",
     Reaction: g.reaction,
     Awareness: g.awareness,
     Attended: g.responses.length + "/" + g.incidents,
@@ -307,12 +340,13 @@ function results() {
   })
     .map(([k, v]) => "<div>" + k + "<strong>" + v + "</strong></div>")
     .join("")}</div>
-<p>Best ${Math.max(g.score, rows[0]?.score ?? 0)} · Place #${place(rows, record(g, runId, alias))}</p>${button("enter", "Enter initials")}${button("home", "Skip")}</article>`;
+<p>Personal best (this visit) ${personal} · Local record ${rows[0]?.score ?? "—"} · Place #${place(rows, record(g, runId, alias))}</p>${button("enter", "Enter initials")}${button("home", "Skip")}</article>`;
 }
 ui.onclick = (e) => {
   const id = (e.target as HTMLElement).closest("button")?.id;
   if (id === "settings") settings();
   if (id === "export") backup();
+  if (id === "times") exportTurns();
   if (id === "import") restore();
   if (id === "enter") initials();
   if (id && /^(up|dn)[012]$/.test(id)) {
@@ -324,9 +358,18 @@ ui.onclick = (e) => {
     alias = a.join("");
     initials();
   }
-  if (id === "save" && runId) {
+  if ((id === "save" || (admin && id === "challenge")) && runId) {
+    if (
+      id === "challenge" &&
+      !confirm(
+        "Confirm that this is an authentic developer playtest and set this run as the local challenge?",
+      )
+    )
+      return;
     const r = record(game, runId, alias);
     save(r);
+    visit.saved = true;
+    const challengeFailed = id === "challenge" && (!!warning || !nominate(r));
     runId = "";
     channel?.postMessage("refresh");
     void navigator.storage?.persist?.().catch(() => false);
@@ -335,13 +378,14 @@ ui.onclick = (e) => {
       "<article><small>" +
       alias +
       " · #" +
-      place(ranked(read(), endless, roam), r) +
+      place(ranked(read(), endless, roam, seconds), r) +
       " · " +
-      (warning || "Saved") +
+      ((warning || "Saved") +
+        (challengeFailed ? " · Challenge unavailable" : "")) +
       "</small><h2>" +
       game.score +
       " PTS</h2>" +
-      standings(endless, false, roam) +
+      standings(endless, false, roam, seconds) +
       button("start", "Play again") +
       button("home", "Lobby") +
       "</article>";
@@ -363,13 +407,16 @@ ui.onclick = (e) => {
 document.onpointerlockchange = () => {
   keys.clear();
   right = left = false;
+  game.cancelRepair();
   if (locked()) {
     if (!playing) {
-      game = new Game(endless, roam);
+      finishVisit();
+      game = new Game(endless, roam, seconds);
       prop.hide();
       view.camera.position.set(0, 1.65, 0);
       effects();
       start = performance.now();
+      visit.begin(start);
       playing = true;
       view.camera.rotation.setAll(0);
     }
@@ -391,12 +438,13 @@ window.addEventListener("blur", () => {
 });
 canvas.addEventListener("webglcontextlost", () => {
   game.status = "abandoned";
+  finishVisit();
   playing = false;
   activity = 0;
   if (locked()) document.exitPointerLock();
   ui.className = "panel";
   ui.innerHTML =
-    '<article>Graphics interrupted. <a href="/">Reload</a></article>';
+    '<article>Graphics interrupted. <a href="./">Reload</a></article>';
 });
 home();
 view.engine.runRenderLoop(() => {
@@ -431,8 +479,10 @@ view.engine.runRenderLoop(() => {
       prop.hide();
       playing = false;
       if (locked()) document.exitPointerLock();
-      if (interrupted) home("Run abandoned");
-      else results();
+      if (interrupted) {
+        game.status = "abandoned";
+        home("Run abandoned");
+      } else results();
     } else if (!interrupted) update();
   }
   view.scene.render();

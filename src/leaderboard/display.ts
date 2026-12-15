@@ -5,7 +5,13 @@ import {
   warning,
   type Run,
 } from "../persistence/records";
-import { balance, roamBalance } from "../config/rules";
+import { challenge } from "../persistence/booth";
+import {
+  partition,
+  defaultSeconds,
+  type Seconds,
+  sprintSeconds,
+} from "../config/rules";
 export const channel =
   typeof BroadcastChannel !== "undefined"
     ? new BroadcastChannel("htn-results")
@@ -13,16 +19,22 @@ export const channel =
 export function place(rows: Run[], r: Run) {
   return 1 + rows.filter((x) => compare(x, r) < 0).length;
 }
-export function standings(endless: boolean, large = false, roam = false) {
-  const rows = ranked(read(), endless, roam),
+export function standings(
+  endless: boolean,
+  large = false,
+  roam = false,
+  seconds: Seconds = defaultSeconds,
+) {
+  const rows = ranked(read(), endless, roam, seconds),
     latest = rows.reduce<Run | undefined>(
       (r, v) => (!r || r.time < v.time ? v : r),
       undefined,
     );
   return (
     "<small>Local top 10 · " +
-    (roam ? "Free Move" : endless ? "Endless" : "Sprint") +
+    (roam ? "Free Move" : endless ? "Endless" : "Sprint " + seconds + "s") +
     "</small>" +
+    challenge(rows) +
     (rows
       .slice(0, 10)
       .map(
@@ -42,7 +54,7 @@ export function standings(endless: boolean, large = false, roam = false) {
         " &nbsp; Last " +
         (latest ? latest.alias + " · " + latest.score : "—") +
         "</p><small>Local / " +
-        (roam ? roamBalance : balance) +
+        partition(endless, roam, seconds) +
         " · " +
         (channel ? "Channel open" : "Polling") +
         "</small>"
@@ -62,6 +74,7 @@ export function monitor() {
         location.search.includes("endless"),
         true,
         new URLSearchParams(location.search).has("roam"),
+        sprintSeconds(new URLSearchParams(location.search).get("seconds")),
       ) +
       "</article>";
   }

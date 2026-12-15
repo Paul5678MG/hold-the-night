@@ -286,3 +286,26 @@ h1 em {
     margin: 1.6vh 0;
   }
 }
+
+#seconds {
+  padding: 9px;
+  color: #ffcf88;
+  background: #142331;
+  border: 1px solid #927756;
+  font: bold 13px monospace;
+}
+.target {
+  font: bold 16px monospace;
+  color: #ffce79;
+  margin: 12px 0;
+}
+#warning {
+  max-width: 65%;
+  text-align: right;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

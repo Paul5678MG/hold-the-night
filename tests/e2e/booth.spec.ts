@@ -97,7 +97,7 @@ test("center hit, repair, capture recovery and preferences", async ({
 test("operator merge validates and deduplicates records, export stays local", async ({
   page,
 }) => {
-  await page.goto("/?operator");
+  await page.goto("/?operator&seconds=170");
   const data = {
     schema: 1,
     balance: "sprint-03",
@@ -147,7 +147,7 @@ test("broken window leads to a visible climb, landing and interior attack", asyn
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  await page.goto("/");
+  await page.goto("/?seconds=170");
   await page.evaluate(() => {
     performance.now = () => 1000;
   });
@@ -197,4 +197,50 @@ test("free move changes aim, places wood and fires", async ({ page }) => {
     "/leaderboard?roam",
   );
   expect(errors).toEqual([]);
+});
+
+test("operator duration, interrupted timeout and timing without a score", async ({
+  page,
+}) => {
+  await page.goto("/?operator");
+  await page.locator("#seconds").selectOption("120");
+  await expect(page.locator("section")).toContainText("120 seconds");
+  await expect(page.locator("footer a")).toHaveAttribute(
+    "href",
+    "/leaderboard?seconds=120",
+  );
+  await page.locator("#start").click();
+  await expect(page.locator("time")).toHaveText("2:00");
+  await page.evaluate(() => document.exitPointerLock());
+  await expect(page.locator("#resume")).toBeVisible();
+  await page.evaluate(() => {
+    const before = performance.now.bind(performance);
+    performance.now = () => before() + 22000;
+  });
+  await expect(page.locator("#start")).toBeVisible();
+  await expect(page.locator(".rank")).toHaveCount(0);
+  const timing = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("htn:turns:v1")!),
+  );
+  expect(timing).toHaveLength(1);
+  expect(timing[0].totalMs).toBeGreaterThan(timing[0].playMs);
+  expect(timing[0].saved).toBe(false);
+});
+test("result timeout does not generate an entry", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#start").click();
+  await expect(page.locator("#reticle")).toBeVisible();
+  const advance = async (ms: number) =>
+    page.evaluate((t) => {
+      const before = performance.now.bind(performance);
+      performance.now = () => before() + t;
+    }, ms);
+  for (let i = 0; i < 6 && !(await page.locator("#enter").count()); i++) {
+    await advance(10000);
+    await page.waitForTimeout(300);
+  }
+  await expect(page.locator("article")).toContainText("Personal best");
+  await advance(26000);
+  await expect(page.locator("#start")).toBeVisible();
+  await expect(page.locator(".rank")).toHaveCount(0);
 });

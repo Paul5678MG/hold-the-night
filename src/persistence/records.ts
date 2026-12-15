@@ -1,10 +1,10 @@
-import { balance, roamBalance } from "../config/rules";
+import { partition, defaultSeconds, type Seconds } from "../config/rules";
 import type { Game } from "../simulation/game";
 const prefix = "htn:run:1:";
 export function record(g: Game, id: string, alias: string) {
   return {
     schema: 1,
-    balance: g.roam ? roamBalance : balance,
+    balance: partition(g.endless, g.roam, g.seconds),
     eventId: "local",
     endless: g.endless,
     id,
@@ -47,11 +47,17 @@ export function compare(a: Run, b: Run) {
     b.accuracy - a.accuracy
   );
 }
-export function ranked(rows: Run[], endless: boolean, roam = false) {
+export function ranked(
+  rows: Run[],
+  endless: boolean,
+  roam = false,
+  seconds: Seconds = defaultSeconds,
+) {
   return rows
     .filter(
       (r) =>
-        r.endless === endless && r.balance === (roam ? roamBalance : balance),
+        r.endless === endless &&
+        r.balance === partition(endless, roam, seconds),
     )
     .sort(
       (a, b) => compare(a, b) || a.time - b.time || a.id.localeCompare(b.id),

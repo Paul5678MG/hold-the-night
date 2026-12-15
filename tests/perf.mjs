@@ -21,7 +21,7 @@ try {
     }
   });
   const start = performance.now();
-  await page.goto("http://127.0.0.1:4188");
+  await page.goto("http://127.0.0.1:4190");
   await page.waitForSelector("#start");
   console.log(
     browser.version(),

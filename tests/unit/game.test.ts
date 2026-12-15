@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { duration, hz } from "../../src/config/rules";
 test("five blocks plus preparation", () =>
-  expect(duration).toBe((5 + 5 * 29 + 4 * 5) * hz));
+  expect(duration).toBe((5 + 5 * 22 + 4 * 5) * hz));
 
 import { Game } from "../../src/simulation/game";
 import { schedule, cap } from "../../src/config/rules";
@@ -13,7 +13,7 @@ test("fixed distribution, survivors carry over, cap queues", () => {
   expect(schedule(5)).toEqual(schedule(5));
   const g = new Game();
   g.hp = 1e7;
-  while (g.tick < 34 * hz) g.step();
+  while (g.tick < duration / 5) g.step();
   expect([g.wave, g.active.length, g.score]).toEqual([2, 8, 0]);
   while (g.tick < duration) g.step();
   expect([g.active.length, g.pending.length, g.score]).toEqual([

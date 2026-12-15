@@ -1,5 +1,20 @@
+export const sprintOptions = [120, 135, 150, 170] as const;
+export type Seconds = (typeof sprintOptions)[number];
+export const defaultSeconds: Seconds = 135;
+export function sprintSeconds(value: unknown): Seconds {
+  return (
+    sprintOptions.find((s) => String(s) === String(value)) ?? defaultSeconds
+  );
+}
+export function partition(endless: boolean, roam: boolean, seconds: Seconds) {
+  return roam
+    ? roamBalance
+    : endless || seconds === 170
+      ? balance
+      : balance + "-" + seconds;
+}
 export const hz = 60,
-  duration = 170 * hz,
+  duration = defaultSeconds * hz,
   letters = "ABCD",
   cap = 24,
   balance = "sprint-03";
@@ -22,12 +37,19 @@ export const waves = [
   [10, 7, 3],
   [10, 9, 5],
 ];
-export const blockEnd = (wave: number) => wave * 34 * hz;
-export function schedule(wave: number, start = blockEnd(wave) - 29 * hz) {
+export const blockEnd = (wave: number, seconds: Seconds = defaultSeconds) =>
+  ((wave * seconds) / 5) * hz;
+export function schedule(
+  wave: number,
+  start?: number,
+  seconds: Seconds = defaultSeconds,
+) {
   const counts = waves[wave - 1] ?? [10, 9, Math.min(30, wave)];
   const kinds = counts.flatMap((n, i) => Array<number>(n).fill(i));
   return kinds.map((_, i) => ({
-    tick: start + Math.floor((i * 26 * hz) / kinds.length),
+    tick:
+      (start ?? blockEnd(wave - 1, seconds) + 5 * hz) +
+      Math.floor((i * (seconds / 5 - 8) * hz) / kinds.length),
     wall: (i + wave - 1 + Math.floor(i / 4) * 2) % 4,
     kind: kinds[(i * (kinds.length - 1) + wave) % kinds.length],
     wave,

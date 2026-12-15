@@ -1,3 +1,4 @@
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { cabin } from "./cabin";
 import { gear } from "../config/rules";
@@ -11,8 +12,7 @@ export function sidearm({
   material,
 }: ReturnType<typeof cabin>) {
   const rig = new TransformNode("Sentinel", scene);
-  rig.parent = camera;
-  rig.rotation.y = -0.19;
+  // Bake only rigid parts before the camera transforms the prop.
   const shell = "#3f5265",
     dark = "#17212e",
     gold = "#fda43f",
@@ -65,6 +65,20 @@ export function sidearm({
       ).rotation.x = -0.24;
   }
   shape(0, 0.05, 0.165, 0.01, 0.018, 0.017, glow);
+  const pieces = rig
+    .getChildMeshes()
+    .filter((m): m is Mesh => m instanceof Mesh);
+  for (const mat of new Set(pieces.map((p) => p.material))) {
+    const siblings = pieces.filter((p) => p.material === mat);
+    if (siblings.length < 2) continue;
+    const merged = Mesh.MergeMeshes(siblings, true);
+    if (merged) {
+      merged.parent = rig;
+      merged.isPickable = false;
+    }
+  }
+  rig.parent = camera;
+  rig.rotation.y = -0.19;
   const upgrade = shape(0, 0, 0.24, 0.095, 0.09, 0.17, shell);
   const pulse = shape(0, 0.015, 0.222, 0.064, 0.064, 0.056, "!#ffcb64");
   let fired = -99;

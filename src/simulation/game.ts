@@ -8,7 +8,8 @@ import {
   gear,
   blockEnd,
   schedule,
-  duration,
+  defaultSeconds,
+  type Seconds,
 } from "../config/rules";
 export type Enemy = {
   id: number;
@@ -30,7 +31,10 @@ export class Game {
   constructor(
     readonly endless = false,
     readonly roam = false,
+    requested: Seconds = defaultSeconds,
   ) {
+    this.seconds = roam || endless ? 170 : requested;
+    this.pending = schedule(1, undefined, this.seconds);
     if (roam) this.boards.fill(2);
   }
   playerX = 0;
@@ -66,7 +70,11 @@ export class Game {
     e.wait = 0;
     return false;
   }
-  pending = schedule(1);
+  readonly seconds: Seconds;
+  pending: ReturnType<typeof schedule>;
+  get limit() {
+    return this.seconds * hz;
+  }
   cleared = 0;
   score = 0;
   combo = 0;
@@ -186,6 +194,10 @@ export class Game {
     }
     if (hit) this.hits++;
   }
+  cancelRepair() {
+    this.fix = -1;
+    this.progress = 0;
+  }
   private enter(e: Enemy) {
     e.wait = 0;
     e.climb = 1;
@@ -199,7 +211,7 @@ export class Game {
     if (this.tick >= this.expires) this.crate = -1;
     if (this.endless && this.nextWave === this.tick) {
       this.wave++;
-      this.pending = schedule(this.wave, this.tick);
+      this.pending = schedule(this.wave, this.tick, 170);
       this.nextWave = 0;
     }
     while (this.pending.length && this.pending[0].tick <= this.tick) {
@@ -281,13 +293,15 @@ export class Game {
       !this.pending.some((s) => s.wave === this.wave) &&
       !this.active.some((e) => e.wave === this.wave);
     if (
-      this.endless ? clear && !this.nextWave : this.tick === blockEnd(this.wave)
+      this.endless
+        ? clear && !this.nextWave
+        : this.tick === blockEnd(this.wave, this.seconds)
     ) {
       if (clear) {
         this.score += 200;
         this.cleared++;
       }
-      if (!this.endless && this.tick === duration) {
+      if (!this.endless && this.tick === this.limit) {
         this.score += 500;
         this.status = "won";
         return;
@@ -296,7 +310,7 @@ export class Game {
       this.expires = this.tick + 12 * hz;
       this.reward = this.wave === 3 && !this.healed ? 3 : this.wave % 2 ? 1 : 2;
       if (this.endless) this.nextWave = this.tick + 5 * hz;
-      else this.pending.push(...schedule(++this.wave));
+      else this.pending.push(...schedule(++this.wave, undefined, this.seconds));
     }
   }
 }

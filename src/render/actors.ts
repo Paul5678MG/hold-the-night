@@ -4,7 +4,12 @@ import type { cabin } from "./cabin";
 import { walker } from "./walker";
 export function actors(view: ReturnType<typeof cabin>) {
   const { box, scene, camera, walls } = view;
-  const pool = Array.from({ length: cap }, () => walker(view));
+  const pool = Array.from({ length: 4 }, () => walker(view));
+  function growPool() {
+    const model = walker(view);
+    pool.push(model);
+    return model;
+  }
   const byId = new Map<number, ReturnType<typeof walker>>();
   const crate = box(null, -1.65, 1.38, 4, 0.62, 0.62, 0.62, "!#ffa43c");
   crate.metadata = { id: -1, head: false };
@@ -132,7 +137,9 @@ export function actors(view: ReturnType<typeof cabin>) {
       if (!a) {
         a =
           pool.find((m) => !m.id) ??
-          pool.find((m) => !g.active.some((f) => f.id === m.id))!;
+          (pool.length < cap
+            ? growPool()
+            : pool.find((m) => !g.active.some((f) => f.id === m.id))!);
         byId.delete(a.id);
         byId.set(e.id, a);
       }
