@@ -33,6 +33,8 @@ test("thirty consecutive accelerated runs", async ({ page }) => {
     await page.locator("#home").click();
     if (diagnostics && [1, 10, 20, 30].includes(i + 1)) {
       await expect(page.locator("#start")).toBeVisible();
+      // Audio runs in real time even when the simulation jumps ahead.
+      await page.waitForTimeout(700);
       await diagnostics.send("HeapProfiler.collectGarbage");
       const dom = await diagnostics.send("Memory.getDOMCounters");
       const { usedSize } = await diagnostics.send("Runtime.getHeapUsage");

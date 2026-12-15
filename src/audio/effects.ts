@@ -104,6 +104,7 @@ function addVoice(
     envelope.connect(bus.pan);
 
     source.onended = () => {
+      source.onended = null;
       if (!active) return;
       active = false;
       activeSources--;
