@@ -34,3 +34,7 @@ Codex ran the [verification matrix](docs/TEST_PLAN.md) and coordinated [JetBrain
 ## Accelerated turnover sample
 
 Codex instrumented Playwright's Chromium session at the lobby, explicitly collecting garbage before each reading. The 30 accelerated Chrome runs finished with one document, 79 nodes and 53 JavaScript listeners at each checkpoint. Used heap in bytes was 16,056,336 after turn 1, 16,638,476 after 10, 16,737,036 after 20 and 16,758,468 after 30. Growth slowed over the sample. Long-term retention and GPU memory still require a venue test. Maximum start click through HUD assertion was 130 ms in this sample, excluding the 2.2 s dwell.
+
+## Alpha rendering sample · 14 December 2026
+
+Codex reran `node tests/perf.mjs` at 1280 × 720 in Chrome 159.0.8154.59 on Radeon 780M after grouping colored details by joint. From 5.5 to 10.5 seconds after starting, the sampled scene averaged 42 WebGL draws per animation callback, down from 54 in the previous booth build. The p95 callback interval was 5.9 ms, with 179.64 callbacks/s and 761 ms from navigation to the start control. These measure a lightly populated view. The main minified chunk now measures 1194.07 kB. Test cold start, peak occupancy and sustained load separately.

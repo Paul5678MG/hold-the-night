@@ -27,3 +27,7 @@ Junie implemented J07 via Air in WebStorm. Codex reviewed the changes and commit
 - J06 identified the gap between blur and lock release. Codex added immediate input cleanup and a controlled delayed-release test.
 - J08 identified a tradeoff at the pool cap. Active models take priority and a fall animation can be cut short. The optional lobby heap profile covers turnover only. Measure peak rendering separately before increasing the pool.
 - J09 has quota-denial coverage from Codex. Dual-monitor hardware review and J10 remain open.
+
+## J11 · Complete in c4c5dc8
+
+Junie owned src/audio/effects.ts through WebStorm Air. Codex reviewed the result and tested playback lifetimes and mute. See the [prompt and evidence](../AI_SHOWCASE.md). Human listening remains open.

@@ -24,3 +24,7 @@ WebStorm 2026.3.1 with integrated Air and Junie Chat v4289.3.0, operated by Code
 ### Cross-review · 2026-12-14 · 8e120a2
 
 [Junie findings](air-review-findings.jpg) in the same WebStorm Air session. Codex operated the IDE, reviewed J01–J06 and J08 and implemented the blur fix. See [English summary](../JUNIE_TASKS.md). The Git identity on local commits identifies the configured account. The development log records the actual agent operators.
+
+### Alpha · 2026-12-14
+
+Codex operated Junie Chat through Air in WebStorm for [J11 planning](air-j11-plan.jpg) and [audio implementation](air-j11-result.jpg), tracked in c4c5dc8. The browser captures show the [lobby](alpha-0.png), [window climb](alpha-14100.png) and [interior pursuit](alpha-17000.png) in local Chrome at 1280 × 720. Playwright started Sprint and left the player idle. These are automated captures.

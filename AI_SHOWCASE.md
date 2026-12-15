@@ -37,3 +37,13 @@ Junie replaced both loops with fixed iterations and checked cooldown and tick co
 ## A review that changed the game
 
 In the [follow-up review](docs/evidence/air-review-findings.jpg), Junie noticed that the blur handler requested pointer unlock while repair input stayed active until the browser notified the game. Codex moved input cleanup into a shared function called synchronously on blur and on lock change. The browser regression test deliberately delays unlock during a half-finished repair, checks that progress stopped and requires a fresh hold after resume. The [English review log](docs/JUNIE_TASKS.md) separates Junie's observations from Codex's implementation.
+
+## J11 · Layered arcade sound · 14 December 2026
+
+Codex operated Junie through Air in WebStorm with this request.
+
+> J11 Alpha. Read AGENTS.md and PROJECT_CONTEXT.md. Plan briefly then implement only src/audio/effects.ts. Give our fictional arcade game original layered Web Audio cues for wood fracture, repairs, hits, damage, upgrades and firing. Reuse a generated noise buffer, keep stereo positioning, mute, low volume, bounded source lifetimes and the existing public API. No background loops. Codex owns main.ts, rendering, docs and QA. Format your file only and check type safety. No installs, network tools or commits.
+
+[Plan](docs/evidence/air-j11-plan.jpg) · [Result](docs/evidence/air-j11-result.jpg) · [Implementation](src/audio/effects.ts)
+
+Junie synthesized seven cues using a shared noise buffer and short tones. Codex checked the change, added a browser test for voice completion and mute in c4c5dc8, then cleared finished callbacks in 345f742. The automated check cannot assess perceived loudness or intelligibility in a crowded room.

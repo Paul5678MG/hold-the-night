@@ -9,3 +9,7 @@ Free Move delivered early by request. Next compare volunteer understanding and d
 ## Audit sprint
 
 On audit/booth Codex owns application changes, documentation and browser verification. Junie completed J07 in tests/unit/incidents.test.ts and reviewed J01–J06 and J08. Codex verified the revision. Coordinate later assignments through JUNIE_TASKS.md. P0 still needs reviewed tool evidence, real venue rehearsal, volunteer trials, public release and video. See AUDIT_RESOLUTION.md for owners.
+
+## M5 Alpha · feat/alpha-atmosphere
+
+Codex integrated rendering, threat feedback and QA. Junie implemented J11. P0 next covers peak-load validation, two-monitor rehearsal and volunteer trials. P1 covers readability and mix changes from those trials. P2 stays deferred. Public hosting and Devpost are on hold.

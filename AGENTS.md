@@ -37,3 +37,7 @@ Use docs/AUDIT_RESOLUTION.md and docs/JUNIE_TASKS.md. Codex coordinates and vali
 
 ## Regression gates after J07
 Keep event inputs cleared synchronously on blur as well as on pointer-lock changes. Preserve the delayed-release browser test and bounded incident tests. Run npm run build:pages and npm run test:pages for subpath changes. Use HTN_SOAK=1 and optionally HTN_PROFILE=1 for turnover diagnostics. Leave the operator page loaded after score import so memory-only rows can be exported. Document IDE reviews separately from implementation.
+
+## Alpha publication boundary · 2026-12-14
+
+Keep the visible label **Alpha — Work in Progress**. The team authorized verified code and privacy-reviewed evidence pushes to Paul5678MG/hold-the-night. Keep GitHub Pages disabled. Do not dispatch the deployment workflow, publish a demo elsewhere or submit to Devpost without new authorization. Local subpath tests remain part of QA. Only existing project credits are authorized for Junie and Air. No purchases.

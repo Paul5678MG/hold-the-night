@@ -3,9 +3,9 @@
 
 A mouse-only 3D arcade survival game for the Cloud9 event booth. Turn through 360° to defend four high windows in a forest cabin. Every second spent replacing a plank gives the other three sides time to fall. A second screen shows the local top ten so spectators can follow the next attempt.
 
-![Event Sprint in the cabin](docs/evidence/booth-sprint.png)
+![Event Sprint in the cabin](docs/evidence/alpha-14100.png)
 
-[Entrance](docs/evidence/booth-lobby.png) · [Results](docs/evidence/booth-result.png) · [Window breach](docs/evidence/m14.26.png) · [Free Move](docs/evidence/free-move.png)
+[Entrance](docs/evidence/alpha-0.png) · [Results](docs/evidence/booth-result.png) · [Inside the cabin](docs/evidence/alpha-17000.png) · [Free Move](docs/evidence/free-move.png)
 
 **Alpha — Work in Progress** · Active development for Category 3. YouTube walkthrough pending. The team needs human playtests and a two-monitor rehearsal before submission. [Audit](docs/AUDIT_RESOLUTION.md) · [Submission checklist](docs/HACKATHON_COMPLIANCE.md)
 
@@ -57,7 +57,7 @@ npm run build:pages
 npm run test:pages
 ```
 
-Playwright uses installed Chrome locally. CI uses Playwright Chromium. The Pages build targets /hold-the-night/ and emits dist-pages. The manual workflow needs an approved release from main.
+Playwright uses installed Chrome locally. CI uses Playwright Chromium. The Pages build targets /hold-the-night/ and emits dist-pages. Hosting is deferred during development. Keep the manual deployment workflow inactive.
 
 ## Team and process
 
