@@ -333,3 +333,43 @@ test("blur during wood placement discards partial progress on resume", async ({
   await expect(page.locator("footer")).toContainText("A ▮▮▮");
   await page.mouse.up({ button: "right" });
 });
+
+test("audio layers end after a shot and mute prevents new voices", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let starts = 0,
+      ends = 0;
+    for (const proto of [
+      OscillatorNode.prototype,
+      AudioBufferSourceNode.prototype,
+    ]) {
+      const start = proto.start;
+      Object.defineProperty(proto, "start", {
+        value: function (this: AudioScheduledSourceNode, ...args: number[]) {
+          starts++;
+          this.addEventListener("ended", () => ends++, { once: true });
+          Reflect.apply(start, this, args);
+        },
+      });
+    }
+    Object.defineProperty(window, "audioCounts", { get: () => [starts, ends] });
+  });
+  const voices = () =>
+    page.evaluate(() => Reflect.get(window, "audioCounts") as number[]);
+  await page.goto("/");
+  await page.locator("#start").click();
+  await expect(page.locator("#reticle")).toBeVisible();
+  await page.mouse.click(150, 150);
+  await expect.poll(voices).toEqual([3, 3]);
+  await page.evaluate(() => document.exitPointerLock());
+  await page.locator("#exit").click();
+  await page.locator("#settings").click();
+  await page.locator("#volume").fill("0");
+  await page.locator("#home").click();
+  await page.locator("#start").click();
+  await expect(page.locator("#reticle")).toBeVisible();
+  await page.mouse.click(150, 150);
+  await expect(page.locator("footer")).toContainText("Sentinel · 7");
+  expect(await voices()).toEqual([3, 3]);
+});
