@@ -11,6 +11,10 @@ test("thirty consecutive accelerated runs", async ({ page }) => {
     performance.now = () => before() + offset;
     window.addEventListener("advance", () => (offset += 15000));
   });
+  // Optional diagnostics on the isolated Chromium test page, outside click timing.
+  const diagnostics = process.env.HTN_PROFILE
+    ? await page.context().newCDPSession(page)
+    : null;
   let max = 0;
   for (let i = 0; i < 30; i++) {
     await page.waitForTimeout(2200);
@@ -27,6 +31,13 @@ test("thirty consecutive accelerated runs", async ({ page }) => {
       });
     await expect(page.locator("#enter")).toBeVisible();
     await page.locator("#home").click();
+    if (diagnostics && [1, 10, 20, 30].includes(i + 1)) {
+      await expect(page.locator("#start")).toBeVisible();
+      await diagnostics.send("HeapProfiler.collectGarbage");
+      const dom = await diagnostics.send("Memory.getDOMCounters");
+      const { usedSize } = await diagnostics.send("Runtime.getHeapUsage");
+      console.log("Lobby after", i + 1, { ...dom, usedSize });
+    }
   }
   console.log("Maximum start click through HUD assertion, ms", Math.round(max));
   expect(errors).toEqual([]);
