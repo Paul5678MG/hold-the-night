@@ -38,3 +38,9 @@ Codex instrumented Playwright's Chromium session at the lobby, explicitly collec
 ## Alpha rendering sample · 14 December 2026
 
 Codex reran `node tests/perf.mjs` at 1280 × 720 in Chrome 159.0.8154.59 on Radeon 780M after grouping colored details by joint. From 5.5 to 10.5 seconds after starting, the sampled scene averaged 42 WebGL draws per animation callback, down from 54 in the previous booth build. The p95 callback interval was 5.9 ms, with 179.64 callbacks/s and 761 ms from navigation to the start control. These measure a lightly populated view. The main minified chunk now measures 1194.07 kB. Test cold start, peak occupancy and sustained load separately.
+
+## Synthetic peak test
+
+Run `node tests/perf.mjs --peak` with Chrome installed and local port 4318 free. The test builds a temporary copy, places 24 actors of three types in eight rows outside A, and checks occupancy on each sampled callback. The ordinary build contains no test hook. After 600 ms of warmup it samples five seconds. Each run leaves its disposable build in the OS temporary folder.
+
+On the same Radeon 780M the peak test recorded 426 draws per callback, 179.76 callbacks/s and 6.6 ms p95. The ordinary test rerun recorded 42 draws, 179.73 callbacks/s and 5.9 ms p95. Crowd alignment, warmup and view differ. The draw count warrants profiling on the booth machine. These measurements do not establish a displayed frame rate or typical player experience.

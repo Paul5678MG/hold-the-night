@@ -9,4 +9,4 @@ The new repository imports the Codex prototype at 882551f as a source snapshot. 
 
 ## Alpha — Work in Progress
 
-The public source is [main](https://github.com/Paul5678MG/hold-the-night). The team deferred hosting during active development. Test the game locally and keep Pages off. Current M5 includes animated forest mist, individual enemy gaits, a player-relative threat indicator, layered audio and distinct gear silhouettes. Prioritize a peak-load profile and player feedback on the visibility of breaches before tuning difficulty.
+The public source is [main](https://github.com/Paul5678MG/hold-the-night). The team deferred hosting during active development. Test the game locally and keep Pages off. Current M5 includes animated forest mist, individual enemy gaits, a player-relative threat indicator, layered audio and distinct gear silhouettes. Repeat the synthetic peak-load profile on venue equipment and gather player feedback on the visibility of breaches before tuning difficulty.

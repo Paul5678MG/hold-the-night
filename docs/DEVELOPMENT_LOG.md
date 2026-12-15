@@ -45,3 +45,5 @@ node tests/perf.mjs on localhost preview, Chrome headless 159.0.8154.58, AMD Rad
 - Frame review revealed a repeated wall letter during entry. Codex suppressed same-wall duplicates. A first exact-text assertion missed the concurrent alert for window B in the 170 s preset. Preserve warnings for different walls.
 
 - Final verification passed type checking, lint, 43 unit tests, both production builds, local subpath offline smoke and 11 Chrome scenarios. The optional soak was run separately before the text fix. Refreshed real-time screenshots show CLIMBING · A and INSIDE · A / ! C. See METHODOLOGY.md for rendering measurements.
+
+- On test/alpha-peak Codex added an isolated 24-actor rendering fixture. Lint, peak and ordinary samples passed. See METHODOLOGY.md. The test changes no production file.
