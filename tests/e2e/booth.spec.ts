@@ -297,3 +297,30 @@ test("operator can decline a challenge and export a normal turn after reload", a
   expect(turns[0]).not.toHaveProperty("alias");
   expect(turns[0].totalMs).toBeGreaterThanOrEqual(turns[0].playMs);
 });
+
+test("blur during wood placement discards partial progress on resume", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const at = async (ms: number) =>
+    page.evaluate((t) => {
+      performance.now = () => 1000 + t;
+    }, ms);
+  await at(0);
+  await page.locator("#roam").click();
+  await expect(page.locator("#reticle")).toBeVisible();
+  await page.mouse.down({ button: "right" });
+  await at(500);
+  await expect(page.locator("#alert")).toContainText("50%");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(page.locator("#resume")).toBeVisible();
+  await page.mouse.up({ button: "right" });
+  await page.locator("#resume").click();
+  await expect(page.locator("#reticle")).toBeVisible();
+  await page.mouse.down({ button: "right" });
+  await at(1000);
+  await expect(page.locator("#alert")).toContainText("50%");
+  await at(1500);
+  await expect(page.locator("footer")).toContainText("A ▮▮▮");
+  await page.mouse.up({ button: "right" });
+});
